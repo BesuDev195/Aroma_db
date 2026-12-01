@@ -16,6 +16,7 @@ import {
   Phone,
   Mail,
   Globe,
+  Menu,
 } from 'lucide-react';
 
 const ADMIN_TEXT = {
@@ -55,9 +56,10 @@ const ADMIN_TEXT = {
     priceLabel: 'Price (ETB) *',
     catEn: 'Category (English)',
     badgeEn: 'Badge (Optional)',
-    imageLabel: 'Dish Image (Upload or Choose Preset)',
+    imageLabel: 'Dish Image (Upload)',
     uploadBtn: 'Upload Image',
-    presetOpt: '-- Or select preset image --',
+    removeImage: 'Remove Image',
+    noImage: 'No image selected',
     descEn: 'Description (English)',
     descAm: 'Description (Amharic)',
     saveChanges: 'Save Changes',
@@ -112,9 +114,10 @@ const ADMIN_TEXT = {
     priceLabel: 'ዋጋ (ብር) *',
     catEn: 'ምድብ (እንግሊዝኛ)',
     badgeEn: 'መለያ (አማራጭ)',
-    imageLabel: 'የምግብ ፎቶ (ይጫኑ ወይም ይምረጡ)',
+    imageLabel: 'የምግብ ፎቶ (ይጫኑ)',
     uploadBtn: 'ፎቶ ጫን',
-    presetOpt: '-- ወይም ከተዘጋጁት ይምረጡ --',
+    removeImage: 'ፎቶ አስወግድ',
+    noImage: 'ፎቶ አልተመረጠም',
     descEn: 'መግለጫ (እንግሊዝኛ)',
     descAm: 'መግለጫ (አማርኛ)',
     saveChanges: 'ለውጦችን አስቀምጥ',
@@ -135,16 +138,6 @@ const ADMIN_TEXT = {
   },
 };
 
-const AVAILABLE_IMAGES = [
-  '/images/burger.png',
-  '/images/pizza.png',
-  '/images/chicken-burger.png',
-  '/images/fries.png',
-  '/images/grilled-chicken.png',
-  '/images/juice.png',
-  '/images/hero-pasta.png',
-];
-
 const EMPTY_DISH = {
   nameEn: '',
   nameAm: '',
@@ -155,7 +148,7 @@ const EMPTY_DISH = {
   descriptionAm: '',
   badgeEn: '',
   badgeAm: '',
-  image: '/images/burger.png',
+  image: '',
 };
 
 export default function AdminDashboard({
@@ -177,6 +170,7 @@ export default function AdminDashboard({
   onExitAdmin,
 }) {
   const [activeTab, setActiveTab] = useState('reservations');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const t = ADMIN_TEXT[lang] || ADMIN_TEXT.en;
 
   // Menu Add/Edit state
@@ -246,7 +240,7 @@ export default function AdminDashboard({
     const payload = {
       id: editingDishId || `dish-${Date.now()}`,
       price: numericPrice,
-      image: dishForm.image || '/images/burger.png',
+      image: dishForm.image,
       en: {
         name: dishForm.nameEn.trim(),
         category: dishForm.categoryEn.trim() || 'Specials',
@@ -307,29 +301,58 @@ export default function AdminDashboard({
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F6F7F4] text-[#333333] md:flex-row">
-      {/* Left Sidebar Navigation */}
-      <aside className="flex w-full shrink-0 flex-col justify-between bg-[#333333] text-white shadow-xl md:sticky md:top-0 md:h-screen md:w-68">
+      {/* Left Sidebar Navigation (Desktop) & Responsive Top Bar (Mobile) */}
+      <aside className="sticky top-0 z-40 flex w-full shrink-0 flex-col justify-between bg-[#333333] text-white shadow-xl md:h-screen md:w-68">
         <div>
-          {/* Brand Header */}
-          <div className="flex items-center gap-3 border-b border-white/10 px-6 py-5">
-            <img
-              src="/images/logo.jpg"
-              alt="Aroma Logo"
-              className="h-10 w-10 rounded-xl object-cover"
-            />
-            <div>
-              <h1 className="font-display text-lg font-bold leading-tight text-white">
-                {t.brandTitle}
-              </h1>
-              <p className="text-[11px] font-medium text-[#8BC53F]">{t.brandSub}</p>
+          {/* Brand Header + Mobile Controls */}
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 sm:px-6 md:py-5">
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/logo.jpg"
+                alt="Aroma Logo"
+                className="h-9 w-9 rounded-xl object-cover sm:h-10 sm:w-10"
+              />
+              <div>
+                <h1 className="font-display text-base font-bold leading-tight text-white sm:text-lg">
+                  {t.brandTitle}
+                </h1>
+                <p className="text-[10px] font-medium text-[#8BC53F] sm:text-[11px]">
+                  {t.brandSub}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 md:hidden">
+              <button
+                type="button"
+                onClick={onToggleLang}
+                aria-label="Toggle language"
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 text-xs font-bold text-white"
+              >
+                <Globe className="h-3.5 w-3.5 text-[#8BC53F]" aria-hidden="true" />
+                <span>{lang === 'en' ? 'አማ' : 'EN'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((prev) => !prev)}
+                aria-expanded={mobileNavOpen}
+                aria-label={mobileNavOpen ? 'Close admin menu' : 'Open admin menu'}
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white"
+              >
+                {mobileNavOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
             </div>
           </div>
 
-          {/* Vertical Sidebar Links */}
+          {/* Vertical Sidebar Links (always visible on md+, toggled drawer on mobile) */}
           <nav
             role="tablist"
             aria-label="Manager Sections"
-            className="flex flex-row gap-1.5 overflow-x-auto p-3 md:flex-col md:gap-1.5 md:p-4"
+            className={`${mobileNavOpen ? 'flex' : 'hidden'} flex-col gap-1.5 p-3 md:flex md:p-4`}
           >
             {tabs.map(({ id, label, count, icon: Icon }) => {
               const active = activeTab === id;
@@ -339,8 +362,11 @@ export default function AdminDashboard({
                   role="tab"
                   type="button"
                   aria-selected={active}
-                  onClick={() => setActiveTab(id)}
-                  className={`flex shrink-0 cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-all ${
+                  onClick={() => {
+                    setActiveTab(id);
+                    setMobileNavOpen(false);
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-all ${
                     active
                       ? 'bg-[#8BC53F] text-white shadow-md'
                       : 'text-white/75 hover:bg-white/10 hover:text-white'
@@ -365,12 +391,16 @@ export default function AdminDashboard({
           </nav>
         </div>
 
-        {/* Sidebar Footer Actions */}
-        <div className="flex flex-wrap gap-2 border-t border-white/10 p-4 md:flex-col">
+        {/* Sidebar Footer Actions (visible on md+, or when mobile drawer is open) */}
+        <div
+          className={`${
+            mobileNavOpen ? 'flex' : 'hidden'
+          } flex-col gap-2 border-t border-white/10 p-4 md:flex`}
+        >
           <button
             type="button"
             onClick={onToggleLang}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20"
+            className="hidden cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20 md:inline-flex"
           >
             <Globe className="h-3.5 w-3.5 text-[#8BC53F]" aria-hidden="true" />
             {lang === 'en' ? 'አማርኛ' : 'English'}
@@ -378,7 +408,7 @@ export default function AdminDashboard({
           <button
             type="button"
             onClick={onExitAdmin}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#8BC53F] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#74ab2c]"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#8BC53F] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#74ab2c]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             {t.viewSite}
@@ -633,41 +663,53 @@ export default function AdminDashboard({
                   </div>
                   <div className="sm:col-span-2 lg:col-span-3">
                     <label className="block text-xs font-bold uppercase text-[#333333]/75">
-                      Dish Image (Upload or Choose Preset)
+                      {t.imageLabel}
                     </label>
                     <div className="mt-1.5 flex flex-wrap items-center gap-4">
-                      <img
-                        src={dishForm.image}
-                        alt="Dish preview"
-                        className="h-16 w-20 rounded-xl border border-[#333333]/15 object-cover"
-                      />
+                      {dishForm.image ? (
+                        <div className="relative">
+                          <img
+                            src={dishForm.image}
+                            alt="Dish preview"
+                            className="h-16 w-20 rounded-xl border border-[#333333]/15 object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setDishForm((p) => ({ ...p, image: '' }))}
+                            aria-label={t.removeImage}
+                            className="absolute -right-2 -top-2 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white shadow-md transition-colors hover:bg-red-700"
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex h-16 w-28 items-center justify-center rounded-xl border border-dashed border-[#333333]/25 bg-[#FAFAFA] px-2 text-center text-[11px] font-medium text-[#333333]/55">
+                          {t.noImage}
+                        </div>
+                      )}
                       <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#333333] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#8BC53F]">
                         <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Upload Image</span>
+                        <span>{t.uploadBtn}</span>
                         <input
                           type="file"
                           accept="image/*"
-                          onChange={handleImageUpload}
+                          onChange={(e) => {
+                            handleImageUpload(e);
+                            e.target.value = '';
+                          }}
                           className="sr-only"
                         />
                       </label>
-                      <select
-                        aria-label="Choose preset dish image"
-                        value={AVAILABLE_IMAGES.includes(dishForm.image) ? dishForm.image : ''}
-                        onChange={(e) => {
-                          if (e.target.value) {
-                            setDishForm((p) => ({ ...p, image: e.target.value }));
-                          }
-                        }}
-                        className="rounded-xl border border-[#333333]/15 bg-[#FAFAFA] px-3 py-2 text-sm focus:border-[#8BC53F] focus:bg-white focus:outline-none"
-                      >
-                        <option value="">-- Or select preset image --</option>
-                        {AVAILABLE_IMAGES.map((img) => (
-                          <option key={img} value={img}>
-                            {img}
-                          </option>
-                        ))}
-                      </select>
+                      {dishForm.image && (
+                        <button
+                          type="button"
+                          onClick={() => setDishForm((p) => ({ ...p, image: '' }))}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-red-50 px-3.5 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{t.removeImage}</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
