@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Flame } from 'lucide-react';
-import { MENU_ITEMS } from '../data/menuData';
 
-export default function MenuSection({ lang, t, onReserveDish }) {
+export default function MenuSection({ lang, t, menuItems, onReserveDish }) {
   const [activeCategory, setActiveCategory] = useState('all');
 
   useEffect(() => {
@@ -11,7 +10,7 @@ export default function MenuSection({ lang, t, onReserveDish }) {
 
   const categories = [
     { key: 'all', label: t.menu.allCategory },
-    ...Array.from(new Set(MENU_ITEMS.map((item) => item[lang].category))).map((cat) => ({
+    ...Array.from(new Set(menuItems.map((item) => item[lang].category))).map((cat) => ({
       key: cat,
       label: cat,
     })),
@@ -19,8 +18,8 @@ export default function MenuSection({ lang, t, onReserveDish }) {
 
   const filteredItems =
     activeCategory === 'all'
-      ? MENU_ITEMS
-      : MENU_ITEMS.filter((item) => item[lang].category === activeCategory);
+      ? menuItems
+      : menuItems.filter((item) => item[lang].category === activeCategory);
 
   return (
     <section

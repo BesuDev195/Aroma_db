@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import { Star, Quote, MessageSquarePlus, CheckCircle2, Utensils, Trash2, AlertCircle } from 'lucide-react';
-import { MENU_ITEMS } from '../data/menuData';
 
 const hasHtmlTags = (value) => /<[^>]*>/g.test(value);
 
-export default function TestimonialsSection({ lang, t }) {
-  const [customReviews, setCustomReviews] = useState([]);
+export default function TestimonialsSection({
+  lang,
+  t,
+  menuItems,
+  reviews,
+  onAddReview,
+  onDeleteReview,
+}) {
   const [name, setName] = useState('');
-  const [dish, setDish] = useState(MENU_ITEMS[0][lang].name);
+  const [dish, setDish] = useState(menuItems[0]?.[lang]?.name || '');
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const allReviews = [...customReviews, ...t.testimonials.items];
+  const allReviews = reviews;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -31,18 +36,15 @@ export default function TestimonialsSection({ lang, t }) {
     }
 
     setErrorMsg('');
-    setCustomReviews((prev) => [
-      {
-        id: `custom-${Date.now()}`,
-        isCustom: true,
-        name: cleanName,
-        role: lang === 'am' ? 'የአሮማ እንግዳ' : 'Aroma Guest',
-        rating: Number(rating),
-        dish,
-        comment: cleanComment,
-      },
-      ...prev,
-    ]);
+    onAddReview({
+      id: `custom-${Date.now()}`,
+      isCustom: true,
+      name: cleanName,
+      role: lang === 'am' ? 'የአሮማ እንግዳ' : 'Aroma Guest',
+      rating: Number(rating),
+      dish: dish || menuItems[0]?.[lang]?.name || 'Classic Beef Burger',
+      comment: cleanComment,
+    });
 
     setName('');
     setComment('');
@@ -52,7 +54,7 @@ export default function TestimonialsSection({ lang, t }) {
   };
 
   const handleDeleteReview = (id) => {
-    setCustomReviews((prev) => prev.filter((item) => item.id !== id));
+    onDeleteReview(id);
   };
 
   return (
@@ -187,7 +189,7 @@ export default function TestimonialsSection({ lang, t }) {
                   onChange={(e) => setDish(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-[#333333]/15 bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#333333] focus:border-[#8BC53F] focus:bg-white focus:outline-none"
                 >
-                  {MENU_ITEMS.map((item) => (
+                  {menuItems.map((item) => (
                     <option key={item.id} value={item[lang].name}>
                       {item[lang].name}
                     </option>

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, CalendarCheck, Globe } from 'lucide-react';
+import { Menu, X, CalendarCheck, Globe, ShieldCheck } from 'lucide-react';
 import { NAV_LINKS } from '../data/menuData';
 
-export default function Navbar({ lang, onToggleLang, t, onOpenReservation }) {
+export default function Navbar({ lang, onToggleLang, t, onOpenReservation, onOpenAdminLogin }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -79,6 +79,16 @@ export default function Navbar({ lang, onToggleLang, t, onOpenReservation }) {
 
           <button
             type="button"
+            onClick={onOpenAdminLogin}
+            aria-label="Manager Login"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#333333]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#333333]/80 transition-colors hover:border-[#8BC53F] hover:text-[#5b8722]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[#8BC53F]" aria-hidden="true" />
+            <span>{lang === 'am' ? 'አስተዳዳሪ' : 'Manager'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onOpenReservation}
             className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#8BC53F] px-6 py-2.5 text-sm font-bold text-white shadow-[0_6px_20px_rgba(139,197,63,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#74ab2c] hover:shadow-[0_10px_24px_rgba(139,197,63,0.45)] active:translate-y-0"
           >
@@ -97,6 +107,16 @@ export default function Navbar({ lang, onToggleLang, t, onOpenReservation }) {
           >
             <Globe className="h-3.5 w-3.5 text-[#8BC53F]" aria-hidden="true" />
             <span>{lang === 'en' ? 'አማ' : 'EN'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAdminLogin}
+            aria-label="Manager Login"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#333333]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#333333]/80 transition-colors hover:border-[#8BC53F] hover:text-[#5b8722]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[#8BC53F]" aria-hidden="true" />
+            <span>{lang === 'am' ? 'አስተዳዳሪ' : 'Manager'}</span>
           </button>
 
           <button
@@ -144,6 +164,18 @@ export default function Navbar({ lang, onToggleLang, t, onOpenReservation }) {
               </li>
             ))}
           </ul>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenAdminLogin();
+            }}
+            className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#333333]/15 bg-[#FAFAFA] px-6 py-3 text-sm font-bold text-[#333333]"
+          >
+            <ShieldCheck className="h-4 w-4 text-[#8BC53F]" aria-hidden="true" />
+            {lang === 'am' ? 'አስተዳዳሪ መግቢያ' : 'Manager Login'}
+          </button>
+
           <button
             type="button"
             onClick={() => {

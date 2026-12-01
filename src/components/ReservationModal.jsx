@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, CalendarCheck, CheckCircle2, Users, Clock, Calendar } from 'lucide-react';
+import { X, CalendarCheck, CheckCircle2, Users, Clock, Calendar, Phone } from 'lucide-react';
 
 const INITIAL_FORM = {
   name: '',
+  phone: '',
   email: '',
   guests: '2',
   date: '',
@@ -10,7 +11,7 @@ const INITIAL_FORM = {
   notes: '',
 };
 
-export default function ReservationModal({ t, isOpen, onClose, prefilledDish = '' }) {
+export default function ReservationModal({ t, isOpen, onClose, prefilledDish = '', onNewReservation }) {
   const dialogRef = useRef(null);
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
@@ -80,10 +81,14 @@ export default function ReservationModal({ t, isOpen, onClose, prefilledDish = '
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setConfirmedBooking({
+    const booking = {
+      id: `res-${Date.now()}`,
       ...formData,
+      status: 'Pending',
       confirmationCode: `ARM-${Math.floor(1000 + Math.random() * 9000)}`,
-    });
+    };
+    setConfirmedBooking(booking);
+    onNewReservation?.(booking);
   };
 
   const handleResetAndClose = () => {
@@ -130,6 +135,10 @@ export default function ReservationModal({ t, isOpen, onClose, prefilledDish = '
               <div className="flex justify-between">
                 <span className="text-[#333333]/65">{t.modal.guestName}</span>
                 <span className="font-semibold text-[#333333]">{confirmedBooking.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#333333]/65">{t.modal.phoneLabel}</span>
+                <span className="font-semibold text-[#333333]">{confirmedBooking.phone}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#333333]/65">{t.modal.partySize}</span>
@@ -188,21 +197,41 @@ export default function ReservationModal({ t, isOpen, onClose, prefilledDish = '
                 />
               </div>
 
-              <div>
-                <label htmlFor="res-email" className="block text-xs font-bold uppercase tracking-wider text-[#333333]/80">
-                  {t.modal.emailLabel}
-                </label>
-                <input
-                  id="res-email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder={t.modal.emailPlaceholder}
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="mt-1.5 w-full rounded-xl border border-[#333333]/15 bg-[#FAFAFA] px-4 py-2.5 text-sm text-[#333333] transition-colors focus:border-[#8BC53F] focus:bg-white focus:outline-none"
-                />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="res-phone" className="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#333333]/80">
+                    <Phone className="h-3.5 w-3.5 text-[#8BC53F]" aria-hidden="true" />
+                    {t.modal.phoneLabel}
+                  </label>
+                  <input
+                    id="res-phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    autoComplete="tel"
+                    placeholder={t.modal.phonePlaceholder}
+                    value={formData.phone}
+                    onChange={handleChange}
+                    className="mt-1.5 w-full rounded-xl border border-[#333333]/15 bg-[#FAFAFA] px-4 py-2.5 text-sm text-[#333333] transition-colors focus:border-[#8BC53F] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="res-email" className="block text-xs font-bold uppercase tracking-wider text-[#333333]/80">
+                    {t.modal.emailLabel}
+                  </label>
+                  <input
+                    id="res-email"
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder={t.modal.emailPlaceholder}
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="mt-1.5 w-full rounded-xl border border-[#333333]/15 bg-[#FAFAFA] px-4 py-2.5 text-sm text-[#333333] transition-colors focus:border-[#8BC53F] focus:bg-white focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
